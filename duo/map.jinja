@@ -1,0 +1,8 @@
+# -*- coding: utf-8 -*-
+# vim: ft=jinja
+{% from "duo/defaults.yaml" import lookup_map with context %}
+{% from "duo/defaults.yaml" import osfinger_map with context %}
+
+{%- set regex_patterns = salt['grains.filter_by'](osfinger_map, grain='osfinger', merge=salt['pillar.get']('duo:pam_lookup'), base="default") %}
+
+{% set duo = salt['grains.filter_by'](lookup_map, grain='os', base='default') %}

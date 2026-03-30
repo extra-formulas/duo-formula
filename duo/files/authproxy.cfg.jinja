@@ -1,0 +1,268 @@
+{% set main_options = ["debug", "log_dir", "log_auth_events", "log_max_files", "log_max_size", "log_file", "log_stdout", "log_syslog", "syslog_facility", "http_ca_certs_file", "interface", "http_proxy_host", "http_proxy_port", "test_connectivity_on_startup", "fips_mode"] -%}
+{% set ad_client_required = ["service_account_username", "service_account_password", "search_dn"] -%}
+{% set ad_client_options = ["security_group_dn", "ldap_filter", "transport", "timeout", "ssl_ca_certs_file", "ssl_verify_hostname", "auth_type", "bind_dn", "ntlm_domain", "ntlm_workstation", "port", "username_attribute", "at_attribute"] -%}
+{% set radius_client_required = ["secret"] -%}
+{% set radius_client_options = ["port", "retries", "retry_wait", "nas_ip", "pass_through_attr_names", "pass_through_all", "pw_codec"] -%}
+{% set radius_server_auto_required = ["ikey", "skey", "api_host", "client"] -%}
+{% set radius_server_auto_options = ["factors", "delimiter", "delimited_password_length", "allow_concat", "api_timeout", "failmode", "port", "interface", "pass_through_attr_names", "pass_through_all", "client_ip_attr", "pw_codec"] -%}
+{% set radius_server_iframe_required = ["ikey", "skey", "api_host", "type", "client"] -%}
+{% set radius_server_iframe_options = ["api_timeout", "failmode", "port", "interface", "pass_through_attr_names", "pass_through_all", "client_ip_attr", "pw_codec"] -%}
+{% set radius_server_challenge_required = ["ikey", "skey", "api_host", "client"] -%}
+{% set radius_server_challenge_options = ["prompt_format", "enroll_challenge", "api_timeout", "failmode", "port", "interface", "pass_through_attr_names", "pass_through_all", "client_ip_attr", "pw_codec"] -%}
+{% set radius_server_concat_required = ["ikey", "skey", "api_host", "client"] -%}
+{% set radius_server_concat_options = ["delimiter", "delimited_password_length", "api_timeout", "failmode", "port", "interface", "pass_through_attr_names", "pass_through_all", "client_ip_attr", "pw_codec"] -%}
+{% set radius_server_duo_only_required = ["ikey", "skey", "api_host"] -%}
+{% set radius_server_duo_only_options = ["api_timeout", "failmode", "port", "interface", "client_ip_attr", "pw_codec"] -%}
+{% set ldap_server_auto_required = ["ikey", "skey", "api_host", "client"] -%}
+{% set ldap_server_auto_options = ["factors", "failmode", "port", "interface", "api_timeout", "ssl_port", "ssl_key_path", "ssl_cert_path", "exempt_primary_bind", "delimiter", "delimited_password_length", "allow_concat", "allow_searches_after_bind", "allow_unlimited_binds", "minimum_tls_version", "cipher_list"] -%}
+{% set cloud_required = ["ikey", "skey", "api_host", "service_account_username", "service_account_password"] -%}
+{% set http_proxy_required = ["api_host"] -%}
+{% set http_proxy_options = ["port", "client_ip", "interface"] -%}
+# This file managed by SaltStack. Any manual change will be overwritten in the next state application.
+[main]
+{% for key, value in context.items() -%}
+{% if key in main_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+
+{%- if context.ad_clients is defined %}
+{% for client_num in range(context.ad_clients|length) -%}
+{% if client_num == 0 -%}
+{% set client_name = "ad_client" -%}
+{% else -%}
+{% set client_name = "ad_client" ~ (client_num + 1) -%}
+{% endif -%}
+[{{ client_name }}]
+{% for host_num in range(context.ad_clients[client_num].hosts|length) -%}
+{% if host_num == 0 -%}
+{% set key = "host" -%}
+{% else -%}
+{% set key = "host_" ~ (host_num + 1) -%}
+{% endif -%}
+{{ key }}={{ context.ad_clients[client_num].hosts[host_num] }}
+{% endfor -%}
+{% for key in ad_client_required -%}
+{{ key }}={{ context.ad_clients[client_num][key] }}
+{% endfor -%}
+{% for key, value in context.ad_clients[client_num].items() -%}
+{% if key in ad_client_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.radius_clients is defined %}
+{% for client_num in range(context.radius_clients|length) -%}
+{% if client_num == 0 -%}
+{% set client_name = "radius_client" -%}
+{% else -%}
+{% set client_name = "radius_client" ~ (client_num + 1) -%}
+{% endif -%}
+[{{ client_name }}]
+{% for host_num in range(context.radius_clients[client_num].hosts|length) -%}
+{% if host_num == 0 -%}
+{% set key = "host" -%}
+{% else -%}
+{% set key = "host_" ~ (host_num + 1) -%}
+{% endif -%}
+{{ key }}={{ context.radius_clients[client_num].hosts[host_num] }}
+{% endfor -%}
+{% for key in radius_client_required -%}
+{{ key }}={{ context.radius_clients[client_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_clients[client_num].items() -%}
+{% if key in radius_client_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.duo_only_client is defined %}
+[duo_only_client]
+{% endif -%}
+
+{%- if context.radius_server_autos is defined %}
+{% for server_num in range(context.radius_server_autos|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "radius_server_auto" -%}
+{% else -%}
+{% set server_name = "radius_server_auto" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for radius_num in range(context.radius_server_autos[server_num].radius|length) -%}
+radius_ip_{{ radius_num + 1 }}={{ context.radius_server_autos[server_num].radius[radius_num].ip }}
+radius_secret_{{ radius_num + 1 }}={{ context.radius_server_autos[server_num].radius[radius_num].secret }}
+{% endfor -%}
+{% for key in radius_server_auto_required -%}
+{{ key }}={{ context.radius_server_autos[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_server_autos[server_num].items() -%}
+{% if key in radius_server_auto_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.radius_server_autos[server_num].exempt_username is defined -%}
+{% for exempt_num in range(context.radius_server_autos[server_num].exempt_username|length) -%}
+exempt_username_{{ exempt_num + 1 }}={{ context.radius_server_autos[server_num].exempt_username[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.radius_server_iframes is defined %}
+{% for server_num in range(context.radius_server_iframes|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "radius_server_iframes" -%}
+{% else -%}
+{% set server_name = "radius_server_iframes" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for radius_num in range(context.radius_server_iframes[server_num].radius|length) -%}
+radius_ip_{{ radius_num + 1 }}={{ context.radius_server_iframes[server_num].radius[radius_num].ip }}
+radius_secret_{{ radius_num + 1 }}={{ context.radius_server_iframes[server_num].radius[radius_num].secret }}
+{% endfor -%}
+{% for key in radius_server_iframe_required -%}
+{{ key }}={{ context.radius_server_iframes[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_server_iframes[server_num].items() -%}
+{% if key in radius_server_iframe_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.radius_server_iframes[server_num].exempt_username is defined -%}
+{% for exempt_num in range(context.radius_server_iframes[server_num].exempt_username|length) -%}
+exempt_username_{{ exempt_num + 1 }}={{ context.radius_server_iframes[server_num].exempt_username[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.radius_server_challenges is defined %}
+{% for server_num in range(context.radius_server_challenges|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "radius_server_challenge" -%}
+{% else -%}
+{% set server_name = "radius_server_challenge" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for radius_num in range(context.radius_server_challenges[server_num].radius|length) -%}
+radius_ip_{{ radius_num + 1 }}={{ context.radius_server_challenges[server_num].radius[radius_num].ip }}
+radius_secret_{{ radius_num + 1 }}={{ context.radius_server_challenges[server_num].radius[radius_num].secret }}
+{% endfor -%}
+{% for key in radius_server_challenge_required -%}
+{{ key }}={{ context.radius_server_challenges[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_server_challenges[server_num].items() -%}
+{% if key in radius_server_challenge_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.radius_server_challenges[server_num].exempt_username is defined -%}
+{% for exempt_num in range(context.radius_server_challenges[server_num].exempt_username|length) -%}
+exempt_username_{{ exempt_num + 1 }}={{ context.radius_server_challenges[server_num].exempt_username[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.radius_server_concats is defined %}
+{% for server_num in range(context.radius_server_concats|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "radius_server_concat" -%}
+{% else -%}
+{% set server_name = "radius_server_concat" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for radius_num in range(context.radius_server_concats[server_num].radius|length) -%}
+radius_ip_{{ radius_num + 1 }}={{ context.radius_server_concats[server_num].radius[radius_num].ip }}
+radius_secret_{{ radius_num + 1 }}={{ context.radius_server_concats[server_num].radius[radius_num].secret }}
+{% endfor -%}
+{% for key in radius_server_concat_required -%}
+{{ key }}={{ context.radius_server_concats[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_server_concats[server_num].items() -%}
+{% if key in radius_server_concat_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.radius_server_concats[server_num].exempt_username is defined -%}
+{% for exempt_num in range(context.radius_server_concats[server_num].exempt_username|length) -%}
+exempt_username_{{ exempt_num + 1 }}={{ context.radius_server_concats[server_num].exempt_username[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.radius_server_duo_onlys is defined %}
+{% for server_num in range(context.radius_server_duo_onlys|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "radius_server_duo_only" -%}
+{% else -%}
+{% set server_name = "radius_server_duo_only" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for radius_num in range(context.radius_server_duo_onlys[server_num].radius|length) -%}
+radius_ip_{{ radius_num + 1 }}={{ context.radius_server_duo_onlys[server_num].radius[radius_num].ip }}
+radius_secret_{{ radius_num + 1 }}={{ context.radius_server_duo_onlys[server_num].radius[radius_num].secret }}
+{% endfor -%}
+{% for key in radius_server_duo_only_required -%}
+{{ key }}={{ context.radius_server_duo_onlys[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.radius_server_duo_onlys[server_num].items() -%}
+{% if key in radius_server_duo_only_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.radius_server_duo_onlys[server_num].exempt_username is defined -%}
+{% for exempt_num in range(context.radius_server_duo_onlys[server_num].exempt_username|length) -%}
+exempt_username_{{ exempt_num + 1 }}={{ context.radius_server_duo_onlys[server_num].exempt_username[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.ldap_server_autos is defined %}
+{% for server_num in range(context.ldap_server_autos|length) -%}
+{% if server_num == 0 -%}
+{% set server_name = "ldap_server_auto" -%}
+{% else -%}
+{% set server_name = "ldap_server_auto" ~ (server_num + 1) -%}
+{% endif -%}
+[{{ server_name }}]
+{% for key in ldap_server_auto_required -%}
+{{ key }}={{ context.ldap_server_autos[server_num][key] }}
+{% endfor -%}
+{% for key, value in context.ldap_server_autos[server_num].items() -%}
+{% if key in ldap_server_auto_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% if context.ldap_server_autos[server_num].exempt_ou is defined -%}
+{% for exempt_num in range(context.ldap_server_autos[server_num].exempt_ou|length) -%}
+exempt_ou_{{ exempt_num + 1 }}={{ context.ldap_server_autos[server_num].exempt_ou[exempt_num] }}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.cloud is defined %}
+[cloud]
+{% for key in cloud_required -%}
+{{ key }}={{ context.cloud[key] }}
+{% endfor -%}
+{% endif -%}
+
+{%- if context.http_proxy is defined %}
+[http_proxy]
+{% for key in http_proxy_required -%}
+{{ key }}={{ context.http_proxy[key] }}
+{% endfor -%}
+{% for key, value in context.http_proxy.items() -%}
+{% if key in http_proxy_options -%}
+{{ key }}={{ value }}
+{% endif -%}
+{% endfor -%}
+{% endif -%}

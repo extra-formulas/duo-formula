@@ -1,0 +1,32 @@
+# -*- coding: utf-8 -*-
+# vim: ft=jinja
+
+{## Start imports as  ##}
+{% import_yaml 'duo/defaults/defaults.yaml' as defaults %}
+{% import_yaml 'duo/defaults/osfamily.yaml' as osfamily %}
+{% import_yaml 'duo/defaults/os.yaml' as os %}
+{% import_yaml 'duo/defaults/osfinger.yaml' as osfinger %}
+
+{% set osfamily_filtered = salt['grains.filter_by'](osfamily, grain = 'os_family') %}
+{% set os_filtered = salt['grains.filter_by'](os, grain = 'os') %}
+{% set osfinger_filtered = salt['grains.filter_by'](osfinger, grain = 'osfinger') %}
+
+{% if defaults.authproxy is defined %}
+{% set authproxy_data = defaults.authproxy %}
+{% else %}
+{% set authproxy_data = {} %}
+{% endif %}
+
+{% if osfamily_filtered.authproxy is defined %}
+{% set authproxy_data = salt['slsutil.merge'](authproxy_data, osfamily_filtered.authproxy) %}
+{% endif %}
+
+{% if os_filtered.authproxy is defined %}
+{% set authproxy_data = salt['slsutil.merge'](authproxy_data, os_filtered.authproxy) %}
+{% endif %}
+
+{% if osfinger_filtered.authproxy is defined %}
+{% set authproxy_data = salt['slsutil.merge'](authproxy_data, osfinger_filtered.authproxy) %}
+{% endif %}
+
+{% set authproxy_data = salt['slsutil.merge'](authproxy_data, salt['pillar.get']('duo:authproxy', default = {})) %}

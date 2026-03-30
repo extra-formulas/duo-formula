@@ -1,0 +1,29 @@
+{## Start imports as  ##}
+{% import_yaml 'duo/defaults/defaults.yaml' as defaults %}
+{% import_yaml 'duo/defaults/osfamily.yaml' as osfamily %}
+{% import_yaml 'duo/defaults/os.yaml' as os %}
+{% import_yaml 'duo/defaults/osfinger.yaml' as osfinger %}
+
+{% set osfamily_filtered = salt['grains.filter_by'](osfamily, grain = 'os_family') %}
+{% set os_filtered = salt['grains.filter_by'](os, grain = 'os') %}
+{% set osfinger_filtered = salt['grains.filter_by'](osfinger, grain = 'osfinger') %}
+
+{% if defaults.pam is defined %}
+{% set pam_data = defaults.pam %}
+{% else %}
+{% set pam_data = {} %}
+{% endif %}
+
+{% if osfamily_filtered.pam is defined %}
+{% set pam_data = salt['slsutil.merge'](pam_data, osfamily_filtered.pam) %}
+{% endif %}
+
+{% if os_filtered.pam is defined %}
+{% set pam_data = salt['slsutil.merge'](pam_data, os_filtered.pam) %}
+{% endif %}
+
+{% if osfinger_filtered.pam is defined %}
+{% set pam_data = salt['slsutil.merge'](pam_data, osfinger_filtered.pam) %}
+{% endif %}
+
+{% set pam_data = salt['slsutil.merge'](pam_data, salt['pillar.get']('duo:pam', default = {})) %}

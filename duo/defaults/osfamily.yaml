@@ -1,0 +1,12 @@
+Debian:
+  repo_uri: deb http://pkg.duosecurity.com/{os} {dist} {comps}
+  repo_comps: main
+RedHat:
+  login_duo_pkg: duo_unix
+  pam:
+    package_name: duo_unix
+    pkg_deps:
+      - openssl-devel
+      - pam-devel
+      - zlib-devel
+    config_dir: /etc/duo

@@ -1,0 +1,39 @@
+key_uri: "https://duo.com/DUO-GPG-PUBLIC-KEY.asc"
+key_hash: sha1=69291059c434c6702dada36081b8e5359d8ac353
+
+use_official: false
+login_duo_pkg: login-duo
+# global pam
+pam_conf: /etc/pam.d/common-auth
+# ssh pubkey auth
+user: sshd
+authproxy:
+  python_package_name: python38-altinstall-duoauthproxy
+  package_name: duoauthproxy
+  service_name: duoauthproxy
+  base_directory: /opt/duoauthproxy
+pam:
+  package_name: libpam-duo
+  pkg_deps:
+    - libssl-dev
+    - libpam-dev
+    - duo-unix
+  config_dir: /etc/security
+  pam_sshd: /etc/pam.d/sshd
+  regex_patterns:
+    global_auth_pattern: |
+      auth  [success=1 default=ignore] pam_unix.so nullok_secure
+      auth  requisite pam_deny.so
+      auth  required pam_permit.so
+    global_auth_repl: |
+      #auth  [success=1 default=ignore] pam_unix.so nullok_secure
+      auth  [success=1 default=ignore] pam_duo.so
+      auth  requisite pam_deny.so
+      auth  required pam_permit.so
+    pattern: |
+      ^\@include\s+common-auth$
+    repl: |
+      #@include common-auth
+      auth  [success=1 default=ignore] pam_duo.so
+      auth  requisite pam_deny.so
+      auth  required pam_permit.so

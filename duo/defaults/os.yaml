@@ -1,0 +1,6 @@
+CentOS:
+  repo_uri: "http://pkg.duosecurity.com/CentOS/$releasever/$basearch"
+RedHat:
+  repo_uri: "http://pkg.duosecurity.com/RedHat/$releasever/$basearch"
+Amazon:
+  repo_uri: "http://pkg.duosecurity.com/CentOS/7/$basearch"

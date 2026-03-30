@@ -1,0 +1,176 @@
+Amazon Linux AMI-2015:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_sepermit.so
+        auth  substack password-auth
+      global_auth_repl: |
+        auth  required pam_sepermit.so
+        # auth  substack password-auth
+        auth  required pam_duo.so
+      pattern: |
+        ^auth\s+substack\s+password-auth$
+      repl: |
+        auth  required pam_duo.so
+Amazon Linux AMI-2016:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_sepermit.so
+        auth  substack password-auth
+      global_auth_repl: |
+        auth  required pam_sepermit.so
+        # auth  substack password-auth
+        auth  required pam_duo.so
+      pattern: |
+        ^auth\s+substack\s+password-auth$
+      repl: |
+        auth  required pam_duo.so
+CentOS Linux-6:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_env.so
+        auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_succeed_if.so uid >= 500 quiet
+        auth  required pam_deny.so
+      global_auth_repl: |
+        auth  required pam_env.so
+        # auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_unix.so nullok try_first_pass
+        auth  sufficient pam_duo.so
+        auth  requisite pam_succeed_if.so uid >= 500 quiet
+        auth  required pam_deny.so
+      pattern: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        auth  include password-auth
+      repl: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        #auth  include password-auth
+        auth  required pam_env.so
+        auth  sufficient pam_duo.so
+        auth  required pam_deny.so
+CentOS Linux-7:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_env.so
+        auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_succeed_if.so uid >= 500 quiet
+        auth  required pam_deny.so
+      global_auth_repl: |
+        auth  required pam_env.so
+        # auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_unix.so nullok try_first_pass
+        auth  sufficient pam_duo.so
+        auth  requisite pam_succeed_if.so uid >= 500 quiet
+        auth  required pam_deny.so
+      pattern: |
+        #%PAM-1.0
+        auth\s+required\s+pam_sepermit.so
+        auth\s+substack\s+password-auth
+        auth\s+include\s+postlogin
+      repl: |
+        #%PAM-1.0
+        auth    required    pam_sepermit.so
+        #auth    substack    password-auth
+        auth    required    pam_env.so
+        auth    sufficient    pam_duo.so
+        auth    required    pam_deny.so
+        auth    include    postlogin
+Red Hat Enterprise Linux Server-6:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_env.so
+        auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+        auth  required pam_deny.so
+      global_auth_repl: |
+        auth  required pam_env.so
+        # auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_unix.so nullok try_first_pass
+        auth  sufficient pam_duo.so
+        auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+        auth  required pam_deny.so
+      pattern: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        auth  include password-auth
+      repl: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        #auth  include password-auth
+        auth  required pam_env.so
+        auth  sufficient pam_duo.so
+        auth  required pam_deny.
+Red Hat Enterprise Linux Server-7:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  required pam_env.so
+        auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+        auth  required pam_deny.so
+      global_auth_repl: |
+        auth  required pam_env.so
+        # auth  sufficient pam_unix.so nullok try_first_pass
+        auth  requisite pam_unix.so nullok try_first_pass
+        auth  sufficient pam_duo.so
+        auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+        auth  required pam_deny.so
+      pattern: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        auth  substack password-auth
+        auth  include postlogin
+      repl: |
+        #%PAM-1.0
+        auth  required pam_sepermit.so
+        #auth  substack password-auth
+        auth  required pam_env.so
+        auth  sufficient pam_duo.so
+        auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+        auth  required pam_deny.so
+        auth  include postlogin
+Ubuntu-14.04:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  [success=1 default=ignore] pam_unix.so nullok_secure
+        auth  requisite pam_deny.so
+      global_auth_repl: |
+        # auth  [success=1 default=ignore] pam_unix.so nullok_secure
+        auth  requisite pam_unix.so nullok_secure
+        auth  [success=1 default=ignore] pam_duo.so
+        auth  requisite pam_deny.so
+      pattern: |
+        ^\@include\s+common-auth$
+      repl: |
+        #@include common-auth
+        auth  [success=1 default=ignore] pam_duo.so
+        auth  requisite pam_deny.so
+        auth  required pam_permit.so
+        auth  optional pam_cap.so
+Ubuntu-16.04:
+  pam:
+    regex_patterns:
+      global_auth_pattern: |
+        auth  [success=1 default=ignore] pam_unix.so nullok_secure
+        auth  requisite pam_deny.so
+        auth  required pam_permit.so
+      global_auth_repl: |
+        # auth  [success=1 default=ignore] pam_unix.so nullok_secure
+        auth  requisite pam_unix.so nullok_secure
+        auth  [success=1 default=ignore] pam_duo.so
+        auth  requisite pam_deny.so
+        auth  required pam_permit.so
+      pattern: |
+        ^\@include\s+common-auth$
+      repl: |
+        #@include common-auth
+        auth  [success=1 default=ignore] pam_duo.so
+        auth  requisite pam_deny.so
+        auth  required pam_permit.so
